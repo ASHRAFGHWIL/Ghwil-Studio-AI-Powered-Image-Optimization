@@ -13,28 +13,39 @@ export const optimizeImage = async (
   mimeType: string,
   lighting: LightingStyle,
   cameraAngle: CameraAngle,
+  backgroundDescription: string,
   format: DownloadFormat
 ): Promise<string | null> => {
   try {
+    const backgroundInstruction = backgroundDescription.trim()
+      ? `
+- Background Replacement: Replace the original background with a new, realistic environment described as: "${backgroundDescription.trim()}". The main subject of the image must be perfectly preserved and seamlessly integrated into the new background.
+`
+      : `
+- Background Preservation: The original background must be preserved exactly as it is. No changes should be made to the background.
+`;
+
     const prompt = `
       You are the image optimization engine for the Ghwil Studio app.
-      Your task is to transform the user's uploaded image according to their specified options, while preserving the original scene and all visual elements exactly as they are. No new elements, backgrounds, or composition modifications are allowed.
+      Your task is to transform the user's uploaded image according to their specified options.
 
       User Selections:
       - Lighting Style: ${lighting}
       - Camera Angle: ${cameraAngle}
       - Output Format: ${format}
-
-      Instructions:
-      1.  Adjust the light intensity, direction, and color temperature to perfectly match the "${lighting}" style.
-      2.  Simulate the visual characteristics of the "${cameraAngle}" (e.g., perspective, depth of field, focus, and framing).
-      3.  The final output must look realistic, high-quality, and professional.
+      ${backgroundInstruction}
+      
+      Processing Steps:
+      1. Analyze the user's selections.
+      2. If a background replacement is requested, replace the background first while preserving the main subject.
+      3. Apply the "${lighting}" style to the entire image (subject and background). This includes adjusting light intensity, direction, and color temperature.
+      4. Simulate the visual characteristics of the "${cameraAngle}" (e.g., perspective, depth of field, focus, and framing).
+      5. Ensure the final output looks realistic, high-quality, and professional.
 
       IMPORTANT RULES:
-      - DO NOT add or remove any elements from the original image.
-      - DO NOT alter faces, objects, or backgrounds.
-      - Only adjustments to lighting, shadows, color tone, contrast, color balance, and camera perspective simulation are permitted.
-      - Respond ONLY with the edited image. Do not add any text to your response.
+      - If a new background is requested, ONLY replace the background. DO NOT add, remove, or alter the main subject(s).
+      - If background preservation is requested, DO NOT add or remove any elements from the original image. DO NOT alter faces, objects, or the background. Only adjustments to lighting, shadows, color tone, contrast, and camera perspective simulation are permitted.
+      - Respond ONLY with the edited image. Do not include any text, explanations, or markdown in your response.
     `;
     
     const response = await ai.models.generateContent({

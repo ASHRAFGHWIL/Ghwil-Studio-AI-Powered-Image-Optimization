@@ -9,6 +9,8 @@ interface ControlPanelProps {
   onLightingChange: (style: LightingStyle) => void;
   cameraAngle: CameraAngle;
   onCameraAngleChange: (angle: CameraAngle) => void;
+  backgroundDescription: string;
+  onBackgroundDescriptionChange: (description: string) => void;
   onOptimize: () => void;
   isLoading: boolean;
   isImageUploaded: boolean;
@@ -43,6 +45,8 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   onLightingChange,
   cameraAngle,
   onCameraAngleChange,
+  backgroundDescription,
+  onBackgroundDescriptionChange,
   onOptimize,
   isLoading,
   isImageUploaded,
@@ -65,6 +69,20 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           options={CAMERA_ANGLES}
           disabled={!isImageUploaded}
         />
+        <div>
+          <label htmlFor="background-desc" className="block text-sm font-medium text-gray-400 mb-2">
+            Optional Background
+          </label>
+          <input
+            id="background-desc"
+            type="text"
+            value={backgroundDescription}
+            onChange={(e) => onBackgroundDescriptionChange(e.target.value)}
+            disabled={!isImageUploaded}
+            placeholder="e.g., a modern living room"
+            className="w-full bg-gray-700 border border-gray-600 rounded-lg py-2 px-3 text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition disabled:opacity-50 disabled:cursor-not-allowed"
+          />
+        </div>
         <button
           onClick={onOptimize}
           disabled={!isImageUploaded || isLoading}

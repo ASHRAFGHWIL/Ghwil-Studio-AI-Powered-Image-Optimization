@@ -14,6 +14,7 @@ function App() {
   const [optimizedImage, setOptimizedImage] = useState<string | null>(null);
   const [lighting, setLighting] = useState<LightingStyle>(LIGHTING_STYLES[0].value);
   const [cameraAngle, setCameraAngle] = useState<CameraAngle>(CAMERA_ANGLES[0].value);
+  const [backgroundDescription, setBackgroundDescription] = useState<string>('');
   const [downloadFormat, setDownloadFormat] = useState<DownloadFormat>('png');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +46,7 @@ function App() {
     try {
       // remove the data URL prefix e.g. "data:image/png;base64,"
       const base64Data = originalImage.split(',')[1];
-      const result = await optimizeImage(base64Data, originalMimeType, lighting, cameraAngle, downloadFormat);
+      const result = await optimizeImage(base64Data, originalMimeType, lighting, cameraAngle, backgroundDescription, downloadFormat);
       if (result) {
         setOptimizedImage(`data:image/${downloadFormat};base64,${result}`);
       } else {
@@ -57,7 +58,7 @@ function App() {
     } finally {
       setIsLoading(false);
     }
-  }, [originalImage, originalMimeType, lighting, cameraAngle, downloadFormat]);
+  }, [originalImage, originalMimeType, lighting, cameraAngle, backgroundDescription, downloadFormat]);
 
   const handleDownload = () => {
     if (!optimizedImage) return;
@@ -82,6 +83,8 @@ function App() {
               onLightingChange={setLighting}
               cameraAngle={cameraAngle}
               onCameraAngleChange={setCameraAngle}
+              backgroundDescription={backgroundDescription}
+              onBackgroundDescriptionChange={setBackgroundDescription}
               onOptimize={handleOptimize}
               isLoading={isLoading}
               isImageUploaded={!!originalImage}
